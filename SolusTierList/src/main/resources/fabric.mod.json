@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "solustierlist",
+  "version": "${version}",
+  "name": "Solus Tier List",
+  "description": "Solus Tier List: local tier list with an in-game admin panel. Shows gamemode tiers above heads, in the tab list and in chat.",
+  "authors": ["Solus"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.solustierlist.SolusTierListClient"]
+  },
+  "mixins": ["solustierlist.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": ">=26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
