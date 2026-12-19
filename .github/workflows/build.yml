@@ -37,7 +37,16 @@ jobs:
 
       - name: Build
         working-directory: ${{ steps.find.outputs.dir }}
-        run: gradle build --no-daemon --stacktrace --console=plain
+        run: |
+          for attempt in 1 2 3 4; do
+            echo "=== Build attempt $attempt ==="
+            if gradle build --no-daemon --stacktrace --console=plain; then
+              exit 0
+            fi
+            echo "Build failed, waiting 60s before retrying (rate limits usually clear)..."
+            sleep 60
+          done
+          exit 1
 
       - name: Upload jar
         uses: actions/upload-artifact@v4
