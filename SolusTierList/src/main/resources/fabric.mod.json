@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "solustierlist",
+  "version": "${version}",
+  "name": "Solus Tier List",
+  "description": "Solus Tier List 26.2-4: shows PvP tiers (LT5 to HT1) for Crystal, Sword, UHC and Spear Mace above players' heads, in the tab list and in chat. Staff badges support gradients, icons and animation. Tiers sync read-only from the Solus website every few minutes, with an offline copy. Client-side only. Needs Minecraft 26.2, Fabric API and Java 25.",
+  "authors": [
+    "Solus"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.solustierlist.SolusTierListClient"
+    ]
+  },
+  "mixins": [
+    "solustierlist.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": ">=26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "contact": {
+    "homepage": "https://www.vantaclient.cfd/"
+  }
+}
