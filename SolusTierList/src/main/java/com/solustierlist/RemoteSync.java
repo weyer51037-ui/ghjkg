@@ -19,15 +19,18 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.IntConsumer;
 
 /**
- * READ-ONLY sync: downloads the tier list from the website and never sends anything back.
+ * READ-ONLY sync: downloads the tier list from the Google Sheet link and never sends anything back.
  * There is no token or secret anywhere in this class, so nothing can leak from the jar.
- * Staff change tiers in Discord; the site publishes them; this class pulls them.
+ * Staff change tiers in the Google Sheet; this class pulls them.
  *
  * Settings: config/solustierlist/settings.json
  * Last good copy (used when offline): config/solustierlist/remote-cache.json
  */
 public final class RemoteSync {
-    public static final String DEFAULT_URL = "https://www.vantaclient.cfd/api/roles.json";
+    public static final String DEFAULT_URL =
+            "https://script.google.com/macros/s/AKfycbzOzYB0T4LVStSR3xj_c7Vq_wTicw6xjYVJe-UFICe4eAZinykpVN3yJ051avaBLmEmbg/exec";
+    /** Old address from earlier versions; settings files that still hold it are moved to DEFAULT_URL. */
+    private static final String OLD_URL = "https://www.vantaclient.cfd/api/roles.json";
     private static final int MAX_BYTES = 2_000_000;
 
     public static class Settings {
@@ -58,7 +61,11 @@ public final class RemoteSync {
             if (Files.exists(CACHE)) RoleManager.replaceFromJson(Files.readString(CACHE, StandardCharsets.UTF_8));
         } catch (IOException ignored) {}
 
-        http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
+        // Google Apps Script answers with a redirect, so redirects must be followed.
+        http = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(8))
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build();
         pool = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "SolusTierList-sync");
             t.setDaemon(true);
@@ -108,7 +115,11 @@ public final class RemoteSync {
             if (Files.exists(SETTINGS)) {
                 Settings s = GSON.fromJson(Files.readString(SETTINGS, StandardCharsets.UTF_8), Settings.class);
                 if (s != null) settings = s;
-                if (settings.remoteUrl == null || settings.remoteUrl.isBlank()) settings.remoteUrl = DEFAULT_URL;
+                if (settings.remoteUrl == null || settings.remoteUrl.isBlank()
+                        || OLD_URL.equals(settings.remoteUrl)) {
+                    settings.remoteUrl = DEFAULT_URL;
+                    Files.writeString(SETTINGS, GSON.toJson(settings), StandardCharsets.UTF_8);
+                }
             } else {
                 Files.writeString(SETTINGS, GSON.toJson(settings), StandardCharsets.UTF_8);
             }
